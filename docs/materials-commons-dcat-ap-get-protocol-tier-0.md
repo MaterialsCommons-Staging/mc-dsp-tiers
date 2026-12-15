@@ -184,7 +184,6 @@ The following are outside Tier 0:
 - caller-specific catalogue views, meaning content that varies with who asks;
 - catalogue mutation;
 - a query or filtering language;
-- required pagination;
 - content negotiation for non-JSON-LD RDF syntaxes;
 - non-HTTPS distribution protocols;
 - any policy evaluation or negotiation of terms, and any caller-dependent
@@ -218,7 +217,7 @@ For this specification:
   describing the same datasets.
 - **Snapshot** means one internally consistent Catalogue Representation and
   the source metadata used to construct it.
-- **Gated resource** means a Catalogue endpoint or a distribution download URL
+- **Gated resource** means a Catalogue URL or a distribution download URL
   that requires an OAuth 2.0 bearer token, as specified in Section 13.2.
 - **Authorization server** means the OAuth 2.0 issuer named in the protected
   resource metadata of a gated resource. It need not be operated by the
@@ -238,7 +237,6 @@ For this specification:
 | `dct` | `http://purl.org/dc/terms/` |
 | `foaf` | `http://xmlns.com/foaf/0.1/` |
 | `odrl` | `http://www.w3.org/ns/odrl/2/` |
-| `skos` | `http://www.w3.org/2004/02/skos/core#` |
 | `spdx` | `http://spdx.org/rdf/terms#` |
 | `xsd` | `http://www.w3.org/2001/XMLSchema#` |
 | EU File Type authority | `http://publications.europa.eu/resource/authority/file-type/` |
@@ -525,7 +523,7 @@ Each dataset MUST have:
 | `dct:title` | `1..*` | Non-empty literal |
 | `dct:description` | `1..*` | Non-empty literal |
 | `dct:publisher` | `1` | Catalogue publisher |
-| `dct:accessRights` | `0..1` | EU Access Right concept, typed `skos:Concept`; REQUIRED and equal to `RESTRICTED` when any distribution is gated under Section 13.2 |
+| `dct:accessRights` | `0..1` | EU Access Right concept, typed `dct:RightsStatement`; REQUIRED and equal to `RESTRICTED` when any distribution is gated under Section 13.2 |
 | `odrl:hasPolicy` | `0..1` | Optional Section 9.4 public-use offer |
 | `dcat:distribution` | `1..*` | One or more Section 10 distributions |
 
@@ -547,8 +545,8 @@ as its recommended vocabulary. Tier 0 uses two of its three values:
 `NON_PUBLIC` MUST NOT be used, because a dataset nobody can obtain does not
 belong in a catalogue of this kind.
 
-The value MUST be an IRI from that authority and MUST be asserted as a
-`skos:Concept` in the graph, as the DCAT-AP range requires. A Provider MUST
+The value MUST be an IRI from that authority and MUST be typed
+`dct:RightsStatement` in the graph, as the DCAT-AP range requires. A Provider MUST
 NOT invent its own access-rights vocabulary.
 
 ### 9.4 Optional public-use ODRL offer
@@ -606,14 +604,13 @@ and the DCAT-AP
 [Distribution](https://semiceu.github.io/DCAT-AP/releases/3.0.1/#Distribution).
 
 `dcat:accessService`, when present, MUST reference a `dcat:DataService` in the
-graph that genuinely provides access to the distribution. The Catalogue
-service MUST NOT be used merely because it describes the distribution.
+graph.
 
 `dct:accessRights` on a Distribution marks which distributions of a dataset
 are gated, where they differ. DCAT-AP defines the property on Dataset and Data
 Service and not on Distribution, so this is an extension under Section 16 and
 carries two restrictions. It MUST use the same EU Access Right authority and
-the same `skos:Concept` assertion as Section 9.3, and it MUST NOT be the only
+the same `dct:RightsStatement` typing as Section 9.3, and it MUST NOT be the only
 place a restriction is stated: a dataset with any gated distribution MUST
 carry `RESTRICTED` on the Dataset as well. A client that ignores the
 Distribution-level statement therefore still learns that the dataset is
@@ -704,16 +701,13 @@ When a DSP companion exists:
 - the catalogue MUST include the DSP access service as a `dcat:DataService`;
 - that service's `dct:conformsTo` MUST include the Materials Commons Tier 1
   profile IRI, asserted as a `dct:Standard`;
-- that service's `dct:conformsTo` MUST NOT include the DSP specification IRI,
-  because a Tier 1 Provider makes no DSP conformance claim. See **Materials
+- that service's `dct:conformsTo` MUST NOT include the DSP specification IRI unless the Provider conforms to DSP in full. See **Materials
   Commons Tier 1, Sections 1.3 and 8.6**;
 - its `dcat:endpointURL` MUST be the discovered DSP version base as an RDF IRI;
   and
 - `dcat:servesDataset` MUST identify the datasets available through DSP.
 
-The DSP companion serves a catalogue and nothing else. A client MUST NOT
-expect contract negotiation or a transfer process at that endpoint, and MUST
-retrieve the bytes from the distribution's own download URL.
+Unless that service's `dct:conformsTo` includes the DSP specification IRI, the DSP companion serves a catalogue and nothing else. A client MUST NOT then expect contract negotiation or a transfer process at that endpoint, and MUST retrieve the bytes from the distribution's own download URL.
 
 The DSP catalogue reciprocally advertises this Catalogue service using the
 mechanism in **Materials Commons Tier 1, Section 9**.
@@ -990,7 +984,7 @@ defines for itself. Section 10.1 states its restrictions.
 - [ ] The Catalogue service endpoint is an RDF IRI and matches discovery.
 - [ ] Every service has known served datasets and standards identifiers.
 - [ ] Any `dct:accessRights` value comes from the EU Access Right authority,
-      is asserted as a `skos:Concept`, and is not `NON_PUBLIC`.
+      is typed `dct:RightsStatement`, and is not `NON_PUBLIC`.
 
 ### 17.4 Gated access, where used
 
@@ -1132,8 +1126,7 @@ Only the parts that differ from A.1 are shown. The context gains two terms:
 
 ```json
 {
-  "skos": "http://www.w3.org/2004/02/skos/core#",
-  "Concept": "skos:Concept",
+  "RightsStatement": "dct:RightsStatement",
   "accessRights": {"@id": "dct:accessRights", "@type": "@id"}
 }
 ```
@@ -1150,7 +1143,7 @@ host that checks a token:
   "publisher": "https://provider.example/participants/provider",
   "accessRights": {
     "@id": "http://publications.europa.eu/resource/authority/access-right/RESTRICTED",
-    "@type": "Concept"
+    "@type": "RightsStatement"
   },
   "distribution": {
     "@id": "https://provider.example/datasets/restricted#distribution",
@@ -1189,7 +1182,6 @@ catalogue share a host or an operator.
 - **RFC 6906** - [The `profile` Link Relation Type](https://www.rfc-editor.org/rfc/rfc6906).
 - **RFC 8615** - [Well-Known Uniform Resource Identifiers](https://www.rfc-editor.org/rfc/rfc8615).
 - **RFC 9728** - [OAuth 2.0 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728).
-- **SKOS** - [SKOS Simple Knowledge Organization System Reference](https://www.w3.org/TR/skos-reference/).
 
 ## Appendix C. Informative references
 

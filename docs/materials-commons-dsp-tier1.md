@@ -28,7 +28,7 @@ and uses terms from
 and [ODRL 2.2](https://www.w3.org/TR/odrl-model/). Where this document imposes
 a narrower requirement than DSP 2025-1, the narrower requirement applies to
 Materials Commons Tier 1 conformance. Within the catalogue messages it
-serves, this document relaxes no DSP requirement.
+serves, this document relaxes no DSP schema or message requirement.
 
 DCAT-AP is served from the same catalogue endpoint, selected by an explicit
 profile parameter, as specified in Section 9. The DSP and DCAT-AP
@@ -107,8 +107,8 @@ machine-readable service advertisement defined in Section 9.
 
 ### 1.3 Relationship to DSP conformance
 
-A Tier 1 Provider does **not** conform to the Dataspace Protocol, and MUST NOT
-state or imply that it does. Conformance to DSP covers contract negotiation and
+Conformance to this profile does not establish conformance to the Dataspace Protocol, and a Provider MUST NOT state or imply DSP conformance on the strength of this profile. A Provider that also conforms to DSP in full, for example under Materials Commons Tier 2, MAY state that, as Section 8.6 describes.
+Conformance to DSP covers contract negotiation and
 the transfer process, and Tier 1 implements neither. There is also no narrower
 claim available: DSP defines no conformance class for a catalogue service on
 its own, so "DSP catalogue conformance" is not a statement that can be made
@@ -347,7 +347,6 @@ For this specification:
 | `dct` | `http://purl.org/dc/terms/` |
 | `foaf` | `http://xmlns.com/foaf/0.1/` |
 | `odrl` | `http://www.w3.org/ns/odrl/2/` |
-| `skos` | `http://www.w3.org/2004/02/skos/core#` |
 | `spdx` | `http://spdx.org/rdf/terms#` |
 | `xsd` | `http://www.w3.org/2001/XMLSchema#` |
 | HTTP endpoint type | `https://w3id.org/idsa/v4.1/HTTP` |
@@ -722,7 +721,7 @@ distributions.
 | Access URL | `1` per distribution | Absolute HTTPS URL |
 | EU file-type IRI | `1` per distribution | EU File Type concept; distinct within the dataset |
 | IANA media-type IRI | `1` per distribution | Registered media-type IRI |
-| Access rights | `0..1` | EU Access Right concept, typed `skos:Concept`; REQUIRED and equal to `RESTRICTED` when any distribution is gated under Section 10.3 |
+| Access rights | `0..1` | EU Access Right concept, typed `dct:RightsStatement`; REQUIRED and equal to `RESTRICTED` when any distribution is gated under Section 10.3 |
 | Byte size | `0..1` per distribution | Non-negative integer |
 | SHA-256 digest | `0..1` per distribution | 64 lower-case hexadecimal characters |
 
@@ -791,10 +790,10 @@ contain:
 
 Where the download is gated under Section 10.3, the dataset MUST additionally
 carry `dct:accessRights` equal to the EU Access Right `RESTRICTED` concept,
-typed `skos:Concept`, as
+typed `dct:RightsStatement`, as
 [Materials Commons Tier 0, Section 9.3](materials-commons-dcat-ap-get-protocol-tier-0.md)
-specifies. The DSP context defines neither `skos` nor `dct:accessRights`, so
-both MUST use full IRIs in a DSP response, in the manner of the checksum in
+specifies. The DSP context defines no term for `dct:accessRights` or
+`dct:RightsStatement`, so both MUST use prefixed or full IRIs in a DSP response, in the manner of the checksum in
 Section 8.7.
 
 The licence is REQUIRED, which is stricter than DCAT-AP, where
@@ -900,15 +899,9 @@ If the Section 9 negotiated DCAT-AP feature is supported, this service's
 feature IRI and the representation profile IRIs it serves, each typed
 `dct:Standard`.
 
-Each distribution MUST identify that same service through `accessService`.
-An embedded copy and the root copy, if both contain metadata, MUST be
-identical after RDF node merging.
+Each distribution MUST identify through `accessService` either this service or another `DataService` in the root `service` array whose `dct:conformsTo` includes the DSP specification IRI. A Tier 1 Consumer needs neither service: it retrieves the bytes from the download URL under Section 10.1.
 
-A Provider MAY advertise a second `DataService` for a connector operated by
-somebody else, so that a Consumer wanting an agreement knows where to go. Such
-a service MUST NOT be the `accessService` of a Tier 1 distribution, because
-Tier 1 makes no statement about what it will do. Its specification is left to
-the tier that covers negotiation.
+An embedded copy and the root copy, if both contain metadata, MUST be identical after RDF node merging. A Provider MAY advertise further `DataService` entries for connectors operated by somebody else, so that a Consumer wanting an agreement knows where to go.
 
 The prefixed spelling `dcat:servesDataset` is required, and MUST NOT be
 shortened to a bare `servesDataset`. The DSP JSON Schema declares the bare
@@ -1436,11 +1429,7 @@ remain applicable.
 
 ### 11.5 Agreement
 
-The Agreement MUST contain a unique `@id`, `@type` equal to `Agreement`, target
-equal to one catalogue dataset, assigner equal to the Provider participant,
-assignee equal to the Consumer process identifier, a UTC XML Schema
-`dateTime`, and a `permission` structurally equal to that of the selected
-Offer. Rules inside the Agreement MUST NOT have their own targets.
+The Agreement MUST contain a unique `@id`, `@type` equal to `Agreement`, target equal to one catalogue dataset, assigner equal to the Provider participant, assignee a unique identifier of the Consumer party, a UTC XML Schema `dateTime`, and a `permission` structurally equal to that of the selected Offer. Rules inside the Agreement MUST NOT have their own targets.
 
 ### 11.6 Status, termination, and callbacks
 
@@ -1492,9 +1481,7 @@ NOT contain `dataAddress`. A new valid request returns `201 Created` with state
 
 ### 12.2 Idempotency
 
-Transfer requests MUST be idempotent by `consumerPid`. Repeating the same
-consumer PID, agreement, callback, and format MUST return the existing process.
-Reusing it with different values MUST return `400` and preserve the process.
+Transfer requests from the same Consumer MUST be idempotent by `consumerPid`. Repeating the same consumer PID, agreement, callback, and format MUST return the existing process. Reusing it with different values MUST return `400` and preserve the process.
 
 ### 12.3 Start and DataAddress
 
@@ -1707,7 +1694,7 @@ representation served. Extension metadata MUST NOT:
 - [ ] Every distribution states a licence.
 - [ ] Every dataset with a gated distribution states `RESTRICTED` access
       rights, and any access-rights value comes from the EU Access Right
-      authority and is typed `skos:Concept`.
+      authority and is typed `dct:RightsStatement`.
 - [ ] Format, media type, licence, access URL, and direct download URL are
       present with the required RDF classes and ranges.
 - [ ] Every format is explicitly typed `dct:MediaTypeOrExtent`.

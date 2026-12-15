@@ -14,7 +14,7 @@ against rather than rediscovered.
 
 A tier is a **publication level** that a Materials Commons participant implements, described by
 how much of the Dataspace Protocol it uses. Tier 0 uses none of it, Tier 1 uses the catalogue
-schema and the catalogue interaction, Tier 2 is a full DSP implementation, and Tier 3 adds what
+schema and the catalogue interaction, Tier 2 is an implementation that conforms to the full DSP protocol, and Tier 3 adds what
 DSP leaves optional. A tier is not a security level, a trust level, or a statement about the data.
 
 Materials Commons is the federated data space, and these are its tiers. The set is named
@@ -46,7 +46,7 @@ Tier 0 and Tier 1 have specification text. Tier 2 and Tier 3 have outlines only.
 | **0** | Static DCAT-AP catalogue at a well-known location, with direct download URLs. Conformant to DCAT-AP, outside DSP. | Entry level. A catalogue document a harvester can read and distributions it can fetch. | [Tier 0](materials-commons-dcat-ap-get-protocol-tier-0.md) |
 | **1** | A catalogue endpoint rather than a file. DSP catalogue schema by default, DCAT-AP on request by profile. Pagination and catalogue interaction. No contract negotiation and no transfer process, so no DSP conformance claim. | A request a provider answers in place of a fixed document, so a catalogue too large to pre-compute can be generated per request and paged. DCAT-AP from the same endpoint by profile selection. Downloads stay plain `GET`. | [Tier 1](materials-commons-dsp-tier1.md) |
 | **2** | The first actual DSP implementation: every required DSP feature, meaning contract negotiation, policy evaluation and the transfer state machine. | The DSP control plane. An ODRL policy that carries terms, a negotiation that can refuse a well-formed request, provider-initiated callbacks, agreements, and a transfer process. | [Tier 2](materials-commons-dsp-tier2.md), outline |
-| **3** | Everything DSP leaves optional. | Provider-initiated and multi-round negotiation, push and streaming transfers, catalogue brokers, nested sub-catalogues, catalogue filter expressions, DID-based service discovery. | [Tier 3](materials-commons-dsp-tier3.md), outline |
+| **3** | Everything DSP leaves optional. | Provider-initiated and multi-round negotiation with changed terms, push and streaming transfers, catalogue brokers, nested sub-catalogues, catalogue filter expressions, DID-based service discovery. | [Tier 3](materials-commons-dsp-tier3.md), outline |
 
 Two boundaries carry the weight. Tier 0 to Tier 1 is a document becoming an endpoint. Tier 1 to
 Tier 2 is a catalogue becoming a protocol, which is where a participant first has to run a
