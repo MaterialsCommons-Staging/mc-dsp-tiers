@@ -213,6 +213,33 @@ well-known-discoverable `GET` operation for conventional DCAT harvesters. The
 profiled representation in Section 9 gives DSP-aware clients the same graph
 from the DSP catalogue endpoint, without inventing `GET <base>/catalog`.
 
+### 1.5 Tier 1 catalogue of a higher-tier Provider
+
+A Provider conforming to a higher tier conforms to Tier 1 by serving a separate
+Tier 1 catalogue next to its full catalogue, as Section 6 lists. This lets a
+Consumer rely on every Materials Commons Provider offering a catalogue it can
+read while understanding only this profile.
+
+The Tier 1 catalogue is a subset of the full catalogue, built per dataset:
+
+- A dataset is **representable** at Tier 1 when it can be served with every
+  property this profile requires and without any property that triggers a
+  capability above Tier 1. Such properties include a policy with constraints,
+  duties, or prohibitions, more than one offer, a distribution-level offer, and
+  content that depends on the caller.
+- Every representable dataset MUST be contained in the Tier 1 catalogue.
+- A dataset that is not representable MUST be omitted as a whole. A Provider
+  MUST NOT remove or weaken a property to make a dataset representable,
+  because a Consumer would then read access conditions that do not hold.
+- A property that is optional at every tier and triggers no higher-tier
+  capability MAY be retained. A Tier 1 Consumer ignores what it does not
+  understand.
+- A dataset in the Tier 1 catalogue MUST carry the same identifier,
+  distributions, and download URLs as in the full catalogue.
+
+Section 9.5 applies to the Tier 1 catalogue on its own: its DSP response, its
+DCAT-AP response, and any Tier 0 companion of it carry the same value.
+
 ## 2. Scope
 
 ### 2.1 Purpose
@@ -485,6 +512,13 @@ For the non-normative path arrangement in Section 5.1, that entry is:
 ```
 
 Additional version entries MAY be present and are outside this profile.
+A Provider on a higher tier whose catalogue carries features that Tier 1 does
+not allow MUST list a Tier 1 entry as a separate element of
+`protocolVersions`, with its own `path` and therefore its own `<base>`, and its
+own `serviceId`, and MUST serve at that `<base>` a catalogue conforming to this
+profile, as Section 1.5 describes. The requirements of this profile apply to
+that entry, its `<base>`, and the DSP access service its `serviceId` names.
+Other entries are outside this profile.
 
 ## 7. DSP catalogue protocol
 

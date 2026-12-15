@@ -50,6 +50,10 @@ Gating is not here either. A catalogue or a download may be gated at any tier, i
 through the RFC 9728 mechanism described in [the tier model](tiers.md). What Tier 2 adds is a
 credential the control plane issues and evaluates, rather than one the resource checks.
 
+A Tier 2 Provider conforms to Tier 1 by also serving a separate Tier 1 catalogue: every dataset
+Tier 1 can represent, with the rest omitted as a whole. See
+[Tier 1, Section 1.5](materials-commons-dsp-tier1.md).
+
 ## Excluded
 
 Everything not listed above and not inherited from Tier 1. In particular what DSP leaves

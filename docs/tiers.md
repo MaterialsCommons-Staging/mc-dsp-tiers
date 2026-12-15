@@ -26,9 +26,15 @@ Three properties, all agreed:
 
 1. **A tier is a minimum feature set.** A provider that implements more than its tier requires
    does not lose the tier.
-2. **Claiming a tier means the functionality of every tier below it is available too.** One
-   thing does not carry upward: the Tier 0 DCAT-AP GET protocol is a separate conformance claim
-   and stays optional at every higher tier.
+2. **Claiming a tier means the functionality of every tier below it is available too.** A
+   Provider whose catalogue carries features a lower tier does not allow serves a separate
+   catalogue for that tier. It contains every dataset the lower tier can represent and omits
+   the rest as a whole: a required property, or one that triggers a higher-tier capability, is
+   never served to a lower tier, and never dropped to make a dataset fit. Purely optional
+   properties may stay. Tier 1 Section 1.5 specifies this for Tier 1.
+
+   Tier 0 does not carry upward. It is a separate conformance claim and stays optional at every
+   higher tier, since a catalogue too large for one document cannot be served as a file.
 3. **Gating belongs to no tier.** A catalogue and a download may each be gated behind a bearer
    token at every level, and nothing obliges a provider to gate anything. What a tier fixes is
    what a client claiming that tier must be able to follow when it meets a gate. Section 3
